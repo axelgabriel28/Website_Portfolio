@@ -11,10 +11,12 @@ export type Stop =
   | { kind: 'tone'; y: number }
   | { kind: 'at'; cx: number; y: number; r: number; stem: number };
 export type Tone = 'ink' | 'paper';
+/** After `at` px of line, `y` is the lowest point reached so far. */
+export interface Reach { at: number; y: number }
 export type Piece =
-  | { kind: 'path'; d: string; tone: Tone; start: Point; end: Point }
+  | { kind: 'path'; d: string; tone: Tone; start: Point; end: Point; reach: Reach[] }
   | { kind: 'disc'; cx: number; cy: number; r: number; mirrored: boolean }
-  | { kind: 'at'; outline: string; spine: string; tone: Tone; start: Point };
+  | { kind: 'at'; outline: string; spine: string; tone: Tone; start: Point; reach: Reach[] };
 
 const STEP_CORNER = 28;
 const DOODLE_SIZE = 170; // the box the doodle numbers below were drawn for
@@ -29,21 +31,42 @@ export function buildRoute(stops: Stop[], frame: Frame): Piece[] {
   const middle = (frame.left + frame.right) / 2;
   let tone: Tone = 'ink';
   let d = '';
+  let reach: Reach[] = [];
   let start: Point = { x: 0, y: 0 };
   let x = 0, y = 0;
   let run: -1 | 0 | 1 = 0; // -1 running left, 1 running right, 0 heading down
   let fromStart = false;
 
-  const begin = (): void => { start = { x, y }; d = `M${fix(x)} ${fix(y)}`; };
+  const begin = (): void => { start = { x, y }; d = `M${fix(x)} ${fix(y)}`; reach = []; };
+  /** Records a drawn stretch that has just ended at the pen. */
+  const went = (length: number): void => {
+    const last = reach.at(-1) ?? { at: 0, y: start.y };
+    reach.push({ at: last.at + length, y: Math.max(last.y, y) });
+  };
   const finish = (): void => {
-    if (start.x !== x || start.y !== y) pieces.push({ kind: 'path', d, tone, start, end: { x, y } });
+    if (start.x !== x || start.y !== y) pieces.push({ kind: 'path', d, tone, start, end: { x, y }, reach });
     d = '';
   };
-  const across = (to: number): void => { x = to; d += `H${fix(x)}`; };
-  const down = (to: number): void => { y = to; d += `V${fix(y)}`; };
+  const across = (to: number): void => { const length = Math.abs(to - x); x = to; d += `H${fix(x)}`; went(length); };
+  const down = (to: number): void => { const length = Math.abs(to - y); y = to; d += `V${fix(y)}`; went(length); };
   const arc = (r: number, clockwise: boolean, toX: number, toY: number): void => {
+    const chord = Math.hypot(toX - x, toY - y);
     x = toX; y = toY;
     d += `A${fix(r)} ${fix(r)} 0 0 ${clockwise ? 1 : 0} ${fix(x)} ${fix(y)}`;
+    went(2 * r * Math.asin(Math.min(1, chord / (2 * r))));
+  };
+  const curve = (a: Point, b: Point, to: Point): void => {
+    let length = 0, before: Point = { x, y };
+    for (let i = 1; i <= 16; i++) {
+      const t = i / 16, s = 1 - t;
+      const mix = (p: number, q: number, u: number, v: number): number => s ** 3 * p + 3 * s * s * t * q + 3 * s * t * t * u + t ** 3 * v;
+      const next = { x: mix(x, a.x, b.x, to.x), y: mix(y, a.y, b.y, to.y) };
+      length += Math.hypot(next.x - before.x, next.y - before.y);
+      before = next;
+    }
+    ({ x, y } = to);
+    d += `C${fix(a.x)} ${fix(a.y)} ${fix(b.x)} ${fix(b.y)} ${fix(x)} ${fix(y)}`;
+    went(length);
   };
   const track = (direction: -1 | 1): number => (direction === 1 ? frame.right : frame.left);
   const turnDown = (atX: number, corner = frame.corner): void => {
@@ -100,10 +123,10 @@ export function buildRoute(stops: Stop[], frame: Frame): Piece[] {
     if (doodle.shape === 'hills') {
       for (const { left, height } of inOrder([{ left: 0, height: 100 }, { left: 52, height: 150 }, { left: 104, height: 70 }])) {
         across(doodle.x + (direction === 1 ? left : left + 52) * k);
-        const from = x, top = y - height * k;
-        const px = (v: number): number => fix(from + direction * v * k);
-        d += `C${px(18)} ${fix(y)} ${px(10)} ${fix(top)} ${px(26)} ${fix(top)}C${px(42)} ${fix(top)} ${px(34)} ${fix(y)} ${px(52)} ${fix(y)}`;
-        x = from + direction * 52 * k;
+        const from = x, base = y, top = y - height * k;
+        const point = (along: number, atY: number): Point => ({ x: from + direction * along * k, y: atY });
+        curve(point(18, base), point(10, top), point(26, top));
+        curve(point(42, top), point(34, base), point(52, base));
       }
     }
   }
@@ -121,8 +144,7 @@ export function buildRoute(stops: Stop[], frame: Frame): Piece[] {
     if (Math.abs(x - enter) > 0.5) {
       const sixth = (cy - y) / 6, a = y + sixth, b = cy - sixth, handle = (b - a) * 0.62;
       down(a);
-      d += `C${fix(x)} ${fix(a + handle)} ${fix(enter)} ${fix(b - handle)} ${fix(enter)} ${fix(b)}`;
-      x = enter;
+      curve({ x, y: a + handle }, { x: enter, y: b - handle }, { x: enter, y: b });
     }
     x = enter;
     down(cy);
@@ -158,7 +180,7 @@ export function buildRoute(stops: Stop[], frame: Frame): Piece[] {
       const t = Math.min(1, Math.max(0, (travelled - 0.35 * length) / (0.75 * length)));
       return frame.lineWidth + (stem - frame.lineWidth) * t * t * (3 - 2 * t);
     });
-    pieces.push({ kind: 'at', outline: `${polyline(outline(spine, widths))}Z`, spine: polyline(spine), tone, start: from });
+    pieces.push({ kind: 'at', outline: `${polyline(outline(spine, widths))}Z`, spine: polyline(spine), tone, start: from, reach: [{ at: travelled, y: bottom }] });
   }
 
   stops.forEach((stop, i) => {

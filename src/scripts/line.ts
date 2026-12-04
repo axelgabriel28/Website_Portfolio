@@ -1,18 +1,16 @@
-import { buildRoute, type Doodle, type Frame, type Piece, type Stop } from '../lib/route.ts';
+import { buildRoute, type Doodle, type Frame, type Piece, type Reach, type Stop } from '../lib/route.ts';
 import { createDisc, LINE_WIDTH, type DiscView } from './disc.ts';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const PEN = 0.75;       // how far down the screen the line is drawn to
 const EASE = 0.12;      // share of the remaining distance covered in one 60 Hz frame
-const SAMPLE = 16;
 const SETTLE_MS = 150;
 
 /** One stretch of line, or one disc. Discs have no length of their own; the line waits for them. */
 interface Part {
   offset: number; length: number;
   top: number; bottom: number;
-  /** Lowest point reached so far, one value every SAMPLE px. Never decreases, even where the line climbs. */
-  reach: number[];
+  reach: Reach[];
   path?: SVGPathElement;
   disc?: DiscView | null;
 }
@@ -80,16 +78,10 @@ export async function startLine(): Promise<void> {
     return e;
   }
 
-  function addLine(path: SVGPathElement): void {
-    const length = path.getTotalLength(), reach: number[] = [];
-    let top = Infinity, bottom = -Infinity;
-    for (let at = 0; at < length + SAMPLE; at += SAMPLE) {
-      const { y } = path.getPointAtLength(Math.min(at, length));
-      top = Math.min(top, y);
-      bottom = Math.max(bottom, y);
-      reach.push(bottom);
-    }
-    parts.push({ offset: total, length, top, bottom, reach, path });
+  // The route reports its own heights, because asking the browser for points along a path froze the page for half a second.
+  function addLine(path: SVGPathElement, top: number, reach: Reach[]): void {
+    const length = path.getTotalLength();
+    parts.push({ offset: total, length, top, bottom: reach.at(-1)?.y ?? top, reach, path });
     path.setAttribute('stroke-dasharray', `${length} ${length + 10}`);
     total += length;
   }
@@ -105,7 +97,7 @@ export async function startLine(): Promise<void> {
     if (piece.kind === 'path') {
       const path = element('path', { d: piece.d, fill: 'none', stroke: color, 'stroke-width': LINE_WIDTH });
       layer.append(path);
-      addLine(path);
+      addLine(path, piece.start.y, piece.reach);
       return;
     }
     // The @ is a filled shape, uncovered by a thick line that follows its centre.
@@ -113,7 +105,7 @@ export async function startLine(): Promise<void> {
     const spine = element('path', { d: piece.spine, fill: 'none', stroke: '#fff', 'stroke-width': 24 });
     mask.append(spine);
     layer.append(mask, element('path', { d: piece.outline, fill: color, mask: 'url(#at-mask)' }));
-    addLine(spine);
+    addLine(spine, piece.start.y, piece.reach);
   }
 
   function build(): void {
@@ -140,8 +132,12 @@ export async function startLine(): Promise<void> {
         finished.add(part.disc);
       }
       if (!part.path) continue;
-      const beyond = part.reach.findIndex(y => y > pen);
-      if (beyond >= 0) return part.offset + Math.min(part.length, Math.max(0, beyond - 1) * SAMPLE);
+      const beyond = part.reach.findIndex(r => r.y > pen);
+      if (beyond >= 0) {
+        const to = part.reach[beyond], from = part.reach[beyond - 1] ?? { at: 0, y: part.top };
+        const share = from.y >= pen ? 0 : (pen - from.y) / (to.y - from.y);
+        return part.offset + Math.min(part.length, from.at + share * (to.at - from.at));
+      }
       reached = part.offset + part.length;
     }
     return reached;

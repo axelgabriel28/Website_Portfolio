@@ -113,6 +113,23 @@ for (const from of ['left', 'right'] as const) {
   });
 }
 
+test('reports how far down the line gets along its length', () => {
+  const [p] = buildRoute([{ kind: 'start', x: 64, y: 70 }, { kind: 'rule', y: 270 }], frame);
+  assert.ok(p.kind === 'path');
+  const corner = (Math.PI / 2) * 40, length = 1312 + corner + 120 + corner + 1352;
+  assert.ok(Math.abs(p.reach.at(-1)!.at - length) < 0.01);
+  assert.deepEqual(p.reach.map(r => r.y), [70, 110, 230, 270, 270]);
+});
+
+test('reach never goes back up, even where the line climbs, and ends at the lowest point', () => {
+  for (const p of buildRoute(home(3), frame)) {
+    if (p.kind === 'disc') continue;
+    p.reach.forEach((r, i) => assert.ok(!i || (r.at >= p.reach[i - 1].at && r.y >= p.reach[i - 1].y)));
+    const lowest = Math.max(...points(p.kind === 'at' ? p.spine : p.d).map(q => q.y));
+    assert.ok(Math.abs(p.reach.at(-1)!.y - lowest) < 0.02);
+  }
+});
+
 test('the line turns white at the contact section', () => {
   const tones = buildRoute(home(3), frame).flatMap(p => (p.kind === 'disc' ? [] : [p.tone]));
   assert.deepEqual([tones[0], tones.at(-1)], ['ink', 'paper']);
