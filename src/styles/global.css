@@ -64,13 +64,13 @@ section, .entry { width: 100%; max-width: 1600px; margin-inline: auto; padding: 
 /* The line sits behind the text. */
 [data-line-layer] { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 .disc { position: relative; aspect-ratio: 1; width: calc(2 * var(--r)); }
-.disc img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; mix-blend-mode: multiply; }
+.disc img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; mix-blend-mode: multiply; filter: grayscale(1); }
 .disc canvas { position: absolute; inset: -2px; width: calc(100% + 4px); height: calc(100% + 4px); pointer-events: none; }
 .disc[data-canvas] img { opacity: 0; } /* stays in place so its description can still be read aloud */
 
 /* First screen: the portrait hangs from the top. The name and the summary sit on either side of the line. */
 .hero {
-  --r: max(110px, min(calc(270 * var(--u)), 30svh));
+  --r: max(80px, min(calc(270 * var(--u)), 30svh, 50svh - 92px)); /* always leaves room for the name */
   display: grid;
   grid-template-columns: calc(50% + var(--r)) 1fr;
   align-items: end;
@@ -98,8 +98,9 @@ section, .entry { width: 100%; max-width: 1600px; margin-inline: auto; padding: 
 .hobbies li:not(:last-child)::after { content: ', '; }
 
 /* won, wrote */
-.rows li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 32px; padding-block: 14px; border-top: 1px solid var(--hair); }
+.rows li { display: grid; grid-template-columns: minmax(0, 3fr) fit-content(45%); align-items: center; gap: 4px 32px; padding-block: 14px; border-top: 1px solid var(--hair); }
 .rows li:last-child { border-bottom: 1px solid var(--hair); }
+.rows :is(p, time) { text-align: end; }
 .rows h3 { display: flex; align-items: center; min-height: 44px; font-size: clamp(1.1875rem, 1.1rem + 0.4cqw, 1.5rem); line-height: 1.25; letter-spacing: -0.022em; }
 
 /* is at */
@@ -132,6 +133,9 @@ section, .entry { width: 100%; max-width: 1600px; margin-inline: auto; padding: 
 .prose a { display: inline; }
 .prose :is(img, video) { display: block; max-width: 100%; height: auto; }
 .prose pre { overflow-x: auto; overflow-wrap: normal; padding: 16px; font-size: 0.9rem; border: 1px solid var(--hair); }
+.prose table { display: block; overflow-x: auto; overflow-wrap: normal; border-collapse: collapse; }
+.prose :is(th, td) { padding: 8px 24px 8px 0; border-bottom: 1px solid var(--hair); text-align: start; font-weight: 400; }
+.prose th { font-weight: 500; }
 .prose blockquote { margin-inline: 0; padding-left: 1.2em; color: var(--quiet); }
 
 /* Pointing at one row lets the others step back. */
@@ -147,17 +151,28 @@ section, .entry { width: 100%; max-width: 1600px; margin-inline: auto; padding: 
   :root { --track: 12px; --margin: 28px; --gap: 104px; }
   nav { position: static; display: block; padding: 8px var(--margin) 0; }
   nav div { width: auto; }
-  .hero { --r: calc(50cqw - var(--track)); display: block; padding-top: 24px; padding-bottom: 0; }
-  .hero .disc { margin-inline: calc(var(--track) - var(--margin)); }
-  .hero h1 { padding: 40px 0 0; }
-  .summary { width: auto; justify-self: start; padding: 16px 0 0; }
   .split { display: block; }
   .split > h2, .split > h1 { padding-bottom: 28px; }
   .projects li { align-items: center; gap: 20px; padding-bottom: 40px; }
   .projects .disc { --r: calc(38px + 5cqw); }
   .top { padding-top: 48px; }
 }
+/* Upright phones and tablets. Sideways ones keep the side-by-side first screen, so the portrait and the name both fit. */
+@media (width < 900px) and (orientation: portrait) {
+  .hero { --r: calc(50cqw - var(--track)); display: block; padding-top: 24px; padding-bottom: 0; }
+  .hero .disc { margin-inline: calc(var(--track) - var(--margin)); }
+  .hero h1 { padding: 40px 0 0; }
+  .summary { width: auto; justify-self: start; padding: 16px 0 0; }
+}
 @media (width < 600px) {
   .rows li { grid-template-columns: 1fr; gap: 0; }
+  .rows :is(p, time) { text-align: start; }
   .rows h3 { min-height: 0; }
+}
+
+/* On paper and in high contrast the drawn line is unreliable, so the plain pictures and the typed @ come back. */
+@media print, (forced-colors: active) {
+  [data-line-layer], .disc canvas { display: none; }
+  .disc[data-canvas] img { opacity: 1; mix-blend-mode: normal; }
+  .line-on .email [data-line] { color: inherit; }
 }

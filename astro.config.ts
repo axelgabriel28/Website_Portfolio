@@ -1,6 +1,7 @@
 import { defineConfig, fontProviders } from 'astro/config';
 
 export default defineConfig({
+  markdown: { syntaxHighlight: false }, // code stays black and white, like everything else
   fonts: [{
     provider: fontProviders.fontsource(),
     name: 'Archivo',

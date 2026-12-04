@@ -27,7 +27,7 @@ export async function startLine(): Promise<void> {
   const finished = new Set<DiscView>();
   let parts: Part[] = [];
   let total = 0, drawn = 0, last = 0, frame = 0;
-  let playing: DiscView | undefined;
+  const playing = new Set<DiscView>();
 
   function measure(): { stops: Stop[]; frame: Frame } {
     const origin = body.getBoundingClientRect(), width = lineWidth();
@@ -100,27 +100,16 @@ export async function startLine(): Promise<void> {
     wake();
   }
 
-  /** Where the line may go now: down to the pen, but not past a disc that is still being drawn. */
-  function target(): number {
-    const atEnd = scrollY + innerHeight >= root.scrollHeight - 2;
-    const pen = atEnd ? Infinity : scrollY + PEN * innerHeight;
-    let reached = 0;
-    for (const part of parts) {
-      if (part.disc && !finished.has(part.disc)) {
-        if (part.bottom >= scrollY) return part.offset;
-        part.disc.finish(); // already scrolled past
-        finished.add(part.disc);
-      }
-      if (!part.path) continue;
-      const beyond = part.reach.findIndex(r => r.y > pen);
-      if (beyond >= 0) {
-        const to = part.reach[beyond], from = part.reach[beyond - 1] ?? { at: 0, y: part.top };
-        const share = from.y >= pen ? 0 : (pen - from.y) / (to.y - from.y);
-        return part.offset + Math.min(part.length, from.at + share * (to.at - from.at));
-      }
-      reached = part.offset + part.length;
+  /** Length of the line from its start down to a height on the page. */
+  function lengthAt(y: number): number {
+    for (const { path, reach, offset, length, top } of parts) {
+      const beyond = path ? reach.findIndex(r => r.y > y) : -1;
+      if (beyond < 0) continue;
+      const to = reach[beyond], from = reach[beyond - 1] ?? { at: 0, y: top };
+      const share = from.y >= y ? 0 : (y - from.y) / (to.y - from.y);
+      return offset + Math.min(length, from.at + share * (to.at - from.at));
     }
-    return reached;
+    return total;
   }
 
   function show(): void {
@@ -139,22 +128,28 @@ export async function startLine(): Promise<void> {
       show();
       return;
     }
-    const elapsed = Math.min(100, last ? now - last : 16.7), goal = target();
-    const above = parts.reduce((sum, p) => (p.path && p.bottom < scrollY ? p.offset + p.length : sum), 0);
-    drawn = Math.max(drawn, Math.min(above, goal));
+    for (const { disc, bottom } of parts) {
+      if (disc && !finished.has(disc) && bottom < scrollY) { disc.finish(); finished.add(disc); }
+    }
+    const atEnd = scrollY + innerHeight >= root.scrollHeight - 2;
+    const pen = atEnd ? Infinity : scrollY + PEN * innerHeight;
+    const waiting = parts.filter(p => p.disc && !finished.has(p.disc)), next = waiting.at(0);
+    const goal = Math.min(next ? next.offset : total, lengthAt(pen)); // the line waits for a disc that is still being drawn
+    drawn = Math.max(drawn, Math.min(lengthAt(scrollY), goal)); // anything above the screen is simply there
     if (goal > drawn) {
+      const elapsed = Math.min(100, last ? now - last : 16.7);
       drawn += (goal - drawn) * (1 - (1 - EASE) ** (elapsed / 16.7));
       if (goal - drawn < 1) drawn = goal;
     }
     show();
-    const next = parts.find(p => p.disc && !finished.has(p.disc));
-    if (next?.disc && !playing && drawn >= next.offset - 0.5 && next.top < scrollY + innerHeight) {
-      const disc = playing = next.disc;
-      disc.play().then(() => {
-        finished.add(disc);
-        playing = undefined;
-        wake();
-      });
+    if (next && drawn >= next.offset - 0.5 && next.top < scrollY + innerHeight) {
+      // The portrait has the stage to itself. After a jump, all the project pictures on screen wind up together.
+      const group = next.disc === views[0] ? [next] : waiting.filter(p => p === next || (p.top + p.bottom) / 2 <= pen);
+      for (const { disc } of group) {
+        if (!disc || playing.has(disc)) continue;
+        playing.add(disc);
+        disc.play().then(() => { finished.add(disc); wake(); });
+      }
     }
     last = drawn < goal ? now : 0;
     if (drawn < goal) wake();

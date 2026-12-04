@@ -14,7 +14,9 @@ test('the home page is under 300 KB on first load', async () => {
   await page.goto(`${origin()}/`, { waitUntil: 'networkidle' });
   await Promise.all(bodies);
   const total = [...sizes.values()].reduce((sum, size) => sum + size, 0);
-  assert.ok(sizes.size >= 6, `only saw ${[...sizes.keys()]}`);
+  for (const kind of [/^\/$/, /\.css$/, /\.js$/, /\.woff2$/, /\.webp$/]) {
+    assert.ok([...sizes.keys()].some(path => kind.test(path)), `${kind} is missing from ${[...sizes.keys()]}`);
+  }
   assert.ok(total < 300 * 1024, `${total} bytes: ${JSON.stringify([...sizes])}`);
   console.log(`${Math.round(total / 1024)} KB in ${sizes.size} files`);
 });

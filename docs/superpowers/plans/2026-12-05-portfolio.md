@@ -1,5 +1,7 @@
 # Portfolio Site Implementation Plan
 
+> Tasks 1 to 6 are done. After them the look was redesigned (see the Revision in the spec), so the layout numbers, the markup table, and the line's doodles, steps, and ruled rows below describe the first version, commit `c577486`. Task 7, publishing, is still open.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build the approved black-and-white portfolio, where one continuous line draws every section, with placeholder content.
@@ -481,3 +483,45 @@ Wrap the name in `<span data-name>` inside each heading so that the long-name te
 - [ ] **Step 3: Run all checks, then `firebase deploy --only hosting`.** Expected: "Deploy complete!" and an address.
 - [ ] **Step 4: Open the live address** at desktop and phone width, and check the home page, one journal entry, and an unknown address, which must return status 404.
 - [ ] **Step 5: Commit** as `chore: add Firebase Hosting`.
+
+---
+
+## Decisions made during the build
+
+Each line: what was decided, why, and what it costs if wrong.
+
+- Setup: work on branch build-site in the main checkout, no separate worktree — owner approved that branch by name and the repo held nothing else — none, main keeps only the docs commit
+- Task 1: browser tests use port 4399 and the port the server reports, not 4321 — an `astro dev` server the owner started holds 4321, and the first green run had hit it instead of the build — none
+- Task 1: test:site runs files one at a time (--test-concurrency=1) — each file starts its own preview server — slightly slower tests
+- Task 1: email size is (page - 2*margin) / (chars*0.62 + 0.6) up to 9.25rem, plan had 56px fixed margins — the widened @ did not fit at 1440 — email is ~132px instead of 148px with the placeholder address
+- Task 1: added .gitattributes (LF line endings) and .superpowers/.impeccable to .gitignore — Windows checkout was rewriting line endings — none
+- Task 1: tests/shots.ts written in Task 1 rather than Task 6 — needed to look at the layout now — none
+- Task 1: site name is "Axel Gabriel" — owner supplied it mid-build; all other details stay placeholders — none
+- Task 1: tests read the name and email from the page instead of fixed placeholder text — real details would otherwise break them — none
+- Task 2: added src/lib/journal.ts (sorting and date format) — three files need the same code — none
+- Task 2: /journal/ with no entries says "Nothing here yet." — the navigation still links there — none
+- Task 3: layout() hides the plain picture, not createDisc() — if measuring the page fails later, the ordinary picture stays visible — none
+- Task 3: canvas reaches 2px past the disc — the outermost turn was cut in half at the edge — none
+- Task 4: from a start, a disc is entered on the first side the line can reach running right (left side if there is room for the corner, otherwise right) — on phones the disc's left side is behind the heading's start — on phones the portrait is entered from the right
+- Task 4: award steps also work when the line arrives from the right (it meets the top step first) — the number of projects decides the side, and the owner will change it — none
+- Task 4: my @ width test expected full width at the bottom; the plan's 35%-110% range gives 95% there, so the test now expects 7.2 — none
+- Task 5: tests run Chrome with scrollbars visible and sizes use cqw (body width) instead of vw — vw includes the 15px Windows scrollbar and caused sideways scrolling at phone and tablet widths — needs a browser from 2023 or newer
+- Task 5: added pixel tests for the line, the contact background and the portrait's ink — all geometry tests passed while the line was painted behind the page and invisible — none
+- Task 5: the line's progress is one distance across all sections, not one per path — separate paths would slow down at the black boundary — none
+- Task 5: the crossing test's minimum is 20 samples, not 100 — a 404 page has one short line — none
+- Task 6: route.ts now reports how far down each stretch reaches (Piece.reach) instead of the browser sampling paths — getPointAtLength blocked the page for 589ms at load, 1445ms with a 4x slower CPU — none, covered by a load test
+- Task 6: load test allows tasks up to 200ms — the worst measured is 132ms on a 4x slowed CPU — could fail on a very slow machine
+- Redesign: owner asked for "more minimalist but more premium" like joshuafronda.vercel.app; stopped the first final review (commit c577486 is the old look) and will review the new version instead — the old findings are lost, the new review covers the same core
+- Redesign: kept the one line for the portrait, projects and @ only; removed doodles, stairs, ruled rows and the black section — fewer ideas, thinner line, clear type sizes are what make the reference feel premium — old version is one git checkout away
+- Redesign: headings show only the verb, the name stays in the markup for screen readers — the name seven times was the loudest thing on the page — sighted visitors who jump to a section rely on the menu word and the content
+- Redesign: background is off-white #f4f4f2, not pure white — still black and white in spirit, and the softer ground is most of the reference's calm — one value to change back
+- Redesign: line width and position snap to whole screen pixels — Chrome painted a 1.5px line at two different weights on 1x screens — 2px on ordinary screens, 1.5px on phones
+- Redesign: journal pages and 404 have no line — nothing there for it to draw — none
+- Final: raised four of the reviewer's minor findings and fixed them: dark photos became solid discs, colour photos could flash in colour, dates written in words came out a day early, code blocks were colourful — the owner would meet all four with their first real content — none
+
+## Known small issues, not fixed
+
+- The Work link does nothing if there are no projects at all.
+- One very slow picture delays the whole line, the plain portrait shows meanwhile.
+- With the browser's text size doubled, the line touches the menu between 916 and 964 px wide, and a very long email runs off a 320 px screen.
+- Tested only in Chrome, not Safari, Firefox, or a real phone.

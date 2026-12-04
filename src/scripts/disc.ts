@@ -10,7 +10,7 @@ export interface DiscView {
 
 /** About 1.5px, rounded to whole pixels of the screen. Chrome paints other widths unevenly. */
 export const lineWidth = (): number => Math.max(1, Math.round(1.5 * devicePixelRatio)) / devicePixelRatio;
-const PLAY_MS = 1200;
+const playMs = (r: number): number => Math.min(1200, Math.max(350, 4.5 * r)); // small pictures should not keep anyone waiting
 const EDGE = 2; // the canvas reaches this far past the disc, so the outermost turn is not cut off
 const SAMPLES = 256;
 
@@ -29,6 +29,7 @@ export async function createDisc(figure: HTMLElement): Promise<DiscView | null> 
 
   let spiral: Spiral | undefined;
   let drawn = 0; // points on the canvas so far
+  let radius = 0;
   let playing: Promise<void> | undefined;
 
   function drawTo(end: number): void {
@@ -51,6 +52,7 @@ export async function createDisc(figure: HTMLElement): Promise<DiscView | null> 
   return {
     layout(r, mirrored) {
       const progress = spiral ? drawn / spiral.x.length : 0;
+      radius = r;
       spiral = buildSpiral({ r, gap: discGap(r), lineWidth: lineWidth(), mirrored }, tone);
       const scale = Math.min(2, devicePixelRatio), size = 2 * (r + EDGE);
       canvas.width = canvas.height = Math.round(size * scale);
@@ -63,7 +65,7 @@ export async function createDisc(figure: HTMLElement): Promise<DiscView | null> 
       return playing ??= new Promise(resolve => {
         const start = performance.now();
         const frame = (now: number): void => {
-          const t = Math.min(1, Math.max(0, now - start) / PLAY_MS), n = spiral?.x.length ?? 0;
+          const t = Math.min(1, Math.max(0, now - start) / playMs(radius)), n = spiral?.x.length ?? 0;
           drawTo(Math.round((1 - (1 - t) ** 3) * n));
           if (t < 1 && drawn < n) requestAnimationFrame(frame);
           else resolve();
@@ -92,6 +94,9 @@ function readTone(image: HTMLImageElement): Tone {
   for (let i = 0; i < light.length; i++) {
     light[i] = (0.2126 * data[4 * i] + 0.7152 * data[4 * i + 1] + 0.0722 * data[4 * i + 2]) / 255;
   }
+  // Dark or flat photos would otherwise turn into an even disc. The darkest and lightest 2% are ignored.
+  const sorted = light.toSorted(), low = sorted[Math.floor(light.length * 0.02)], range = sorted[Math.floor(light.length * 0.98)] - low;
+  if (range > 0.06) for (let i = 0; i < light.length; i++) light[i] = Math.min(1, Math.max(0, (light[i] - low) / range));
   const clamp = (v: number): number => Math.min(SAMPLES - 1.001, Math.max(0, v * SAMPLES - 0.5));
   return (u, v) => {
     const px = clamp(u), py = clamp(v), x = Math.floor(px), y = Math.floor(py), fx = px - x, fy = py - y, i = y * SAMPLES + x;
