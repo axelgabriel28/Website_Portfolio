@@ -27,6 +27,15 @@ test('unknown addresses offer a way home', async () => {
 for (const path of ['/journal/', '/journal/entry-three/', '/404']) {
   test(`${path} has no sideways scrolling at 320px`, async () => {
     const page = await openPage(path, { width: 320 });
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+  });
+}
+
+for (const width of [390, 768, 899]) {
+  test(`the date sits under the title at ${width}px`, async () => {
+    const page = await openPage('/journal/', { width });
+    const gaps = await page.locator('.entries li').evaluateAll(rows => rows.map(row =>
+      row.querySelector('time')!.getBoundingClientRect().top - row.querySelector('a')!.getBoundingClientRect().bottom));
+    assert.ok(gaps.length === 3 && gaps.every(gap => gap >= -1), String(gaps));
   });
 }

@@ -10,7 +10,7 @@ const entries = (await newestFirst()).slice(0, 3);
 ---
 <Base title={site.name} description={site.summary}>
   <section class="is">
-    <h1 data-line="start">{site.name} is</h1>
+    <h1 data-line="start"><span data-name>{site.name}</span> is</h1>
     <div class="hero">
       <Disc image={site.portrait} alt={site.portraitAlt} />
       <p class="summary">{site.summary}</p>
@@ -19,7 +19,7 @@ const entries = (await newestFirst()).slice(0, 3);
   </section>
 
   <section class="made" id="work">
-    <h2 data-line="rule">{site.name} made</h2>
+    <h2 data-line="rule"><span data-name>{site.name}</span> made</h2>
     {site.projects.map(project => (
       <article>
         <Disc image={project.image} alt={project.alt} />
@@ -34,7 +34,7 @@ const entries = (await newestFirst()).slice(0, 3);
   </section>
 
   <section class="from" id="about">
-    <h2 data-line="rule">{site.name} comes from</h2>
+    <h2 data-line="rule"><span data-name>{site.name}</span> comes from</h2>
     <div class="columns">
       <p class="strong">{site.origins.map(origin => <span>{origin}</span>)}</p>
       <p>{site.bio}</p>
@@ -42,7 +42,7 @@ const entries = (await newestFirst()).slice(0, 3);
   </section>
 
   <section class="likes">
-    <h2 data-line="rule">{site.name} likes</h2>
+    <h2 data-line="rule"><span data-name>{site.name}</span> likes</h2>
     <ul>
       {site.hobbies.map(hobby => (
         <li>
@@ -54,7 +54,7 @@ const entries = (await newestFirst()).slice(0, 3);
   </section>
 
   <section class="won">
-    <h2 data-line="rule">{site.name} won</h2>
+    <h2 data-line="rule"><span data-name>{site.name}</span> won</h2>
     <ol>
       {site.awards.map((award, i) => (
         <li data-line="step" style={`--i:${i + 1}`}>
@@ -67,14 +67,14 @@ const entries = (await newestFirst()).slice(0, 3);
 
   {entries.length > 0 && (
     <section class="wrote" id="journal">
-      <h2 data-line="rule">{site.name} wrote</h2>
+      <h2 data-line="rule"><span data-name>{site.name}</span> wrote</h2>
       <Entries entries={entries} />
       <p class="lede"><a href="/journal/">Read all entries</a></p>
     </section>
   )}
 
   <section class="at" id="contact" data-line="tone">
-    <h2 data-line="cross">{site.name} is at</h2>
+    <h2 data-line="cross"><span data-name>{site.name}</span> is at</h2>
     <a class="email" href={`mailto:${site.email}`} style={`--chars:${site.email.length}`}><span data-user>{user}</span><span data-line="at">@</span><wbr /><span data-host>{host}</span></a>
     <div class="links">
       <ul>{site.links.map(link => <li><a href={link.href}>{link.label}</a></li>)}</ul>

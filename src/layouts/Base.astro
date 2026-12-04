@@ -24,5 +24,10 @@ const { title, description } = Astro.props;
       <a href="/#contact">Contact</a>
     </nav>
     <main id="main" tabindex="-1"><slot /></main>
+    <svg data-line-layer aria-hidden="true"></svg>
+    <script>
+      import { startLine } from '../scripts/line.ts';
+      startLine();
+    </script>
   </body>
 </html>

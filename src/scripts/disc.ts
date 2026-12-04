@@ -36,7 +36,9 @@ export async function createDisc(figure: HTMLElement): Promise<DiscView | null> 
     const side = (i: number, sign: number): [number, number] => {
       const a = Math.max(0, i - 1), b = Math.min(x.length - 1, i + 1);
       const dx = x[b] - x[a], dy = y[b] - y[a], k = (sign * width[i]) / 2 / (Math.hypot(dx, dy) || 1);
-      return [x[i] - dy * k, y[i] + dx * k];
+      // Both ends reach 1px into the plain line, so no gap shows where they meet.
+      const reach = i === 0 ? -1 : i === x.length - 1 ? 1 : 0;
+      return [x[i] - dy * k, y[i] + dx * k + reach];
     };
     context.beginPath();
     for (let i = from; i < end; i++) context.lineTo(...side(i, 1));

@@ -18,7 +18,7 @@ test('all content is readable without JavaScript', async () => {
 for (const width of [320, 390, 768, 900, 1440]) {
   test(`no sideways scrolling at ${width}px`, async () => {
     const page = await openPage('/', { width });
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
   });
 }
 
@@ -31,7 +31,7 @@ test('a long email fits at 320px and breaks only after the @', async () => {
     host.textContent = 'example.com';
     a.style.setProperty('--chars', String(user.textContent.length + host.textContent.length + 1));
     return {
-      fits: document.documentElement.scrollWidth <= innerWidth,
+      fits: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
       userRows: user.getClientRects().length,
       hostRows: host.getClientRects().length,
     };

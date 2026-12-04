@@ -10,7 +10,7 @@ interface Options { width?: number; height?: number; js?: boolean; reducedMotion
 
 export async function openPage(path: string, { width = 1440, height = 900, js = true, reducedMotion = false }: Options = {}): Promise<Page> {
   server ??= await preview({ logLevel: 'error', server: { port } });
-  browser ??= await chromium.launch({ channel: 'chrome' });
+  browser ??= await chromium.launch({ channel: 'chrome', ignoreDefaultArgs: ['--hide-scrollbars'] });
   const context = await browser.newContext({
     viewport: { width, height },
     javaScriptEnabled: js,

@@ -1,8 +1,9 @@
 :root {
   --ink: #000;
   --paper: #fff;
-  --page: min(100vw, 1600px);
-  --u: calc(min(100vw, 1440px) / 1440); /* one mockup pixel, scaled to the window */
+  /* cqw is the body's width. vw would include the scrollbar and cause sideways scrolling. */
+  --page: min(100cqw, 1600px);
+  --u: calc(min(100cqw, 1440px) / 1440); /* one mockup pixel, scaled to the page */
   --track: 24px;                        /* where the line runs, from each edge */
   --margin: 64px;                       /* where text starts */
   --rest: 0.33em;                       /* space between text and the line it rests on */
@@ -15,6 +16,8 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   position: relative;
+  container-type: inline-size;
+  isolation: isolate; /* keeps the line, which sits behind the text, in front of the page background */
   background: var(--paper);
   color: var(--ink);
   font: 400 clamp(1.25rem, 0.95rem + 0.9vw, 1.75rem)/1.3 var(--font-archivo);
@@ -56,7 +59,11 @@ nav a:hover { text-decoration: underline 2px; }
 
 section { width: 100%; max-width: 1600px; margin-inline: auto; padding: var(--gap) var(--margin) 0; }
 h1, h2 { padding-bottom: var(--rest); }
-html:not(.line-on) :is(h1, h2) { border-bottom: var(--line) solid currentColor; }
+h1, h2, .entries li { border-bottom: var(--line) solid currentColor; } /* replaced by the drawn line when scripts run */
+.line-on :is(h1, h2, .entries li) { border-color: transparent; }
+
+/* The line sits behind the text and in front of the black contact background. */
+[data-line-layer] { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 
 /* is */
 .is { padding-top: 23px; }
@@ -108,7 +115,6 @@ h1 { max-width: 50%; width: fit-content; }
 .entries a { text-decoration: none; align-items: end; padding-bottom: 4px; }
 .entries a:hover { text-decoration: underline 2px; }
 .wrote .lede { padding-left: 40px; }
-html:not(.line-on) .entries li { border-bottom: var(--line) solid currentColor; }
 
 /* journal pages and 404 */
 .top { padding-top: 23px; padding-bottom: 120px; }
@@ -122,7 +128,8 @@ html:not(.line-on) .entries li { border-bottom: var(--line) solid currentColor; 
 .prose pre { overflow-x: auto; overflow-wrap: normal; }
 
 /* is at */
-.at { max-width: none; margin-top: calc(280 * var(--u)); padding: 74px calc((100vw - var(--page)) / 2 + var(--margin)) 50px; background: var(--ink); color: var(--paper); }
+.at { position: relative; max-width: none; margin-top: calc(280 * var(--u)); padding: 74px calc((100cqw - var(--page)) / 2 + var(--margin)) 50px; color: var(--paper); }
+.at::before { content: ''; position: absolute; inset: 0; z-index: -2; background: var(--ink); }
 .at h2 { width: fit-content; }
 .email {
   --size: clamp(1rem, calc((var(--page) - 2 * var(--margin)) / (var(--chars) * 0.62 + 0.6)), 9.25rem);
@@ -134,19 +141,20 @@ html:not(.line-on) .entries li { border-bottom: var(--line) solid currentColor; 
 }
 .email span { display: inline-block; white-space: nowrap; }
 .email [data-line] { width: 1.75em; text-align: center; }
+.line-on .email [data-line] { color: transparent; } /* the line draws the @ */
 .links { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 28px; }
 .links ul { display: flex; flex-wrap: wrap; gap: 0 28px; }
 
 @media (width < 900px) {
-  :root { --track: 12px; --margin: 28px; --gap: 88px; --page: 100vw; }
+  :root { --track: 12px; --margin: 28px; --gap: 88px; --page: 100cqw; }
   nav { position: static; justify-content: space-between; gap: 8px; padding: 8px var(--margin) 0; }
   section { padding-top: var(--gap); }
   .is, .top { padding-top: 16px; }
   h1 { max-width: none; }
-  .disc, .hero .disc, .made article .disc { width: calc(100vw - 2 * var(--track)); margin: 0 calc(var(--track) - var(--margin)); }
+  .disc, .hero .disc, .made article .disc { width: calc(100cqw - 2 * var(--track)); margin: 0 calc(var(--track) - var(--margin)); }
   .hero { display: block; margin-top: 40px; }
   .summary { max-width: none; padding: 40px 0 8px; }
-  .cta { padding: 0; }
+  .cta { justify-self: start; padding: 0; }
   .made article { display: block; margin-top: 56px; }
   .made .words { padding-top: 28px; max-width: none; }
   .columns { display: block; }
@@ -159,6 +167,7 @@ html:not(.line-on) .entries li { border-bottom: var(--line) solid currentColor; 
   .won li { margin: 0; padding: 40px 0 var(--rest); }
   .won li p { position: static; }
   .entries li { display: block; min-height: 0; padding: 32px 0 var(--rest); }
+  .entries time { display: block; }
   .wrote .lede { padding-left: 0; }
   .at { margin-top: 120px; padding-block: 56px 32px; }
 }

@@ -8,7 +8,7 @@ const entries = await newestFirst();
 ---
 <Base title={`Journal, ${site.name}`} description={`Everything ${site.name} wrote.`}>
   <section class="top wrote">
-    <h1 data-line="start">{site.name} wrote</h1>
+    <h1 data-line="start"><span data-name>{site.name}</span> wrote</h1>
     <Entries entries={entries} />
     {entries.length === 0 && <p class="lede">Nothing here yet.</p>}
     <p class="lede"><a href="/">Back to the start</a></p>
