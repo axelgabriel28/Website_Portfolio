@@ -1,9 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import Disc from '../components/Disc.astro';
+import Entries from '../components/Entries.astro';
 import { site } from '../data/site.ts';
+import { newestFirst } from '../lib/journal.ts';
 
 const [user, host] = site.email.split('@');
+const entries = (await newestFirst()).slice(0, 3);
 ---
 <Base title={site.name} description={site.summary}>
   <section class="is">
@@ -61,6 +64,14 @@ const [user, host] = site.email.split('@');
       ))}
     </ol>
   </section>
+
+  {entries.length > 0 && (
+    <section class="wrote" id="journal">
+      <h2 data-line="rule">{site.name} wrote</h2>
+      <Entries entries={entries} />
+      <p class="lede"><a href="/journal/">Read all entries</a></p>
+    </section>
+  )}
 
   <section class="at" id="contact" data-line="tone">
     <h2 data-line="cross">{site.name} is at</h2>

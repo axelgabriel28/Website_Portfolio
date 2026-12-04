@@ -9,7 +9,7 @@ test('all content is readable without JavaScript', async () => {
   const name = await page.title();
   assert.equal(name, 'Axel Gabriel');
   assert.deepEqual(await page.locator('h1, h2').allInnerTexts(),
-    ['is', 'made', 'comes from', 'likes', 'won', 'is at'].map(verb => `${name} ${verb}`));
+    ['is', 'made', 'comes from', 'likes', 'won', 'wrote', 'is at'].map(verb => `${name} ${verb}`));
   assert.equal(await page.locator('figure img:visible').count(), 4);
   const email = page.locator('a[href^="mailto:"]');
   assert.equal(`mailto:${await email.innerText()}`, await email.getAttribute('href'));

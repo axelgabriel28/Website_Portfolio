@@ -100,6 +100,26 @@ h1 { max-width: 50%; width: fit-content; }
 .won li { position: relative; margin-bottom: calc(var(--i) * var(--rise)); padding: 0 0.5em var(--rest) 24px; }
 .won li p { position: absolute; top: calc(100% + 0.6em); left: 24px; right: 0.5em; }
 
+/* wrote */
+.wrote { padding-top: calc(300 * var(--u)); }
+.entries li { display: flex; justify-content: space-between; align-items: end; gap: 28px; min-height: 112px; padding: 28px 40px calc(var(--rest) + 4px); }
+.entries time { flex: none; padding-bottom: 4px; }
+.entries a { text-decoration: none; align-items: end; padding-bottom: 4px; }
+.entries a:hover { text-decoration: underline 2px; }
+.wrote .lede { padding-left: 40px; }
+html:not(.line-on) .entries li { border-bottom: var(--line) solid currentColor; }
+
+/* journal pages and 404 */
+.top { padding-top: 23px; padding-bottom: 120px; }
+.lede { padding-top: 1.2em; }
+.prose { max-width: 65ch; padding-top: 1.2em; line-height: 1.5; }
+.prose > * + * { margin-top: 1em; }
+.prose :is(h2, h3) { font-weight: 600; border: 0; }
+.prose :is(ul, ol) { padding-left: 1.2em; list-style: revert; }
+.prose a { display: inline; }
+.prose :is(img, video) { max-width: 100%; height: auto; }
+.prose pre { overflow-x: auto; overflow-wrap: normal; }
+
 /* is at */
 .at { max-width: none; margin-top: calc(280 * var(--u)); padding: 74px calc((100vw - var(--page)) / 2 + var(--margin)) 50px; background: var(--ink); color: var(--paper); }
 .at h2 { width: fit-content; }
@@ -120,7 +140,7 @@ h1 { max-width: 50%; width: fit-content; }
   :root { --track: 12px; --margin: 28px; --gap: 88px; --page: 100vw; }
   nav { position: static; justify-content: space-between; gap: 8px; padding: 8px var(--margin) 0; }
   section { padding-top: var(--gap); }
-  .is { padding-top: 16px; }
+  .is, .top { padding-top: 16px; }
   h1 { max-width: none; }
   .disc, .hero .disc, .made article .disc { width: calc(100vw - 2 * var(--track)); margin: 0 calc(var(--track) - var(--margin)); }
   .hero { display: block; margin-top: 40px; }
@@ -137,5 +157,7 @@ h1 { max-width: 50%; width: fit-content; }
   .likes .name { padding: 0 0 var(--rest); }
   .won li { margin: 0; padding: 40px 0 var(--rest); }
   .won li p { position: static; }
+  .entries li { display: block; min-height: 0; padding: 32px 0 var(--rest); }
+  .wrote .lede { padding-left: 0; }
   .at { margin-top: 120px; padding-block: 56px 32px; }
 }

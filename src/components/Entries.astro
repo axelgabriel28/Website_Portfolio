@@ -1,0 +1,17 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { isoDate, longDate } from '../lib/journal.ts';
+
+interface Props { entries: CollectionEntry<'journal'>[] }
+const { entries } = Astro.props;
+---
+{entries.length > 0 && (
+  <ol class="entries">
+    {entries.map(({ id, data }) => (
+      <li data-line="rule">
+        <a href={`/journal/${id}/`}>{data.title}</a>
+        <time datetime={isoDate(data.date)}>{longDate(data.date)}</time>
+      </li>
+    ))}
+  </ol>
+)}

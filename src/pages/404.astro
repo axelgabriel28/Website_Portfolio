@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site.ts';
+---
+<Base title={`Page not found, ${site.name}`} description="This page does not exist.">
+  <section class="top">
+    <h1 data-line="start">This page does not exist</h1>
+    <p class="lede"><a href="/">Back to the start</a></p>
+  </section>
+</Base>

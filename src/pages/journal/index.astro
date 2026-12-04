@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import Entries from '../../components/Entries.astro';
+import { site } from '../../data/site.ts';
+import { newestFirst } from '../../lib/journal.ts';
+
+const entries = await newestFirst();
+---
+<Base title={`Journal, ${site.name}`} description={`Everything ${site.name} wrote.`}>
+  <section class="top wrote">
+    <h1 data-line="start">{site.name} wrote</h1>
+    <Entries entries={entries} />
+    {entries.length === 0 && <p class="lede">Nothing here yet.</p>}
+    <p class="lede"><a href="/">Back to the start</a></p>
+  </section>
+</Base>
