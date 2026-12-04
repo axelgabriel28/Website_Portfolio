@@ -6,10 +6,10 @@ interface Props { entries: CollectionEntry<'journal'>[] }
 const { entries } = Astro.props;
 ---
 {entries.length > 0 && (
-  <ol class="entries">
+  <ol class="rows">
     {entries.map(({ id, data }) => (
-      <li data-line="rule">
-        <a href={`/journal/${id}/`}>{data.title}</a>
+      <li>
+        <h3><a href={`/journal/${id}/`}>{data.title}</a></h3>
         <time datetime={isoDate(data.date)}>{longDate(data.date)}</time>
       </li>
     ))}

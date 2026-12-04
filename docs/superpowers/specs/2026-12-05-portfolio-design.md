@@ -2,7 +2,19 @@
 
 **Date:** 2026-12-05
 **Status:** Approved 2026-12-05
-**Visual reference:** `design/portfolio-desktop.svg` and `design/portfolio-desktop.png`
+**Visual reference:** `design/portfolio-desktop.svg` and `design/portfolio-desktop.png`, for the idea of the line only. The look was replaced by the revision below.
+
+## Revision, 2026-12-05: calmer and more premium
+
+You asked for the site to be "more minimalist but more premium", with joshuafronda.vercel.app as the reference. Where this section disagrees with the rest of the document, this section wins.
+
+- **Page:** soft off-white (`#f4f4f2`) with near-black text and one grey. No black section.
+- **First screen:** the portrait hangs from the top of the page on the line. Your name is large at the bottom left, with one sentence at the bottom right. All of it fits on a laptop screen.
+- **Headings:** your name is written once. Each heading adds only a verb: made, comes from, likes, won, wrote, is at. Screen readers still hear the full sentence.
+- **Type:** clear sizes from large to small, medium weight instead of bold, and quiet grey for details.
+- **The line:** about 1.5 px instead of 3. It winds the portrait and the project pictures, runs down the right margin, and ends as the `@`. The hobby doodles, the award stairs, and the ruled journal rows are gone. Thin dividers replace them.
+- **Projects:** a short list with small pictures on the thread. The whole row is the link, and pointing at one lets the others fade back.
+- **Journal pages and 404:** no line, only type and dividers.
 
 Items marked *(call)* are choices made while writing this, not things you asked for. Change any of them.
 

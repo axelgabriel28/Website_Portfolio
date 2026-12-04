@@ -2,79 +2,81 @@
 import Base from '../layouts/Base.astro';
 import Disc from '../components/Disc.astro';
 import Entries from '../components/Entries.astro';
+import Verb from '../components/Verb.astro';
 import { site } from '../data/site.ts';
 import { newestFirst } from '../lib/journal.ts';
 
 const [user, host] = site.email.split('@');
 const entries = (await newestFirst()).slice(0, 3);
 ---
-<Base title={site.name} description={site.summary}>
-  <section class="is">
-    <h1 data-line="start"><span data-name>{site.name}</span> is</h1>
-    <div class="hero">
-      <Disc image={site.portrait} alt={site.portraitAlt} />
-      <p class="summary">{site.summary}</p>
-      <p class="cta"><a href="#work">See the work</a></p>
-    </div>
+<Base title={site.name} description={site.summary} home>
+  <div data-line="start"></div>
+  <section class="hero">
+    <Disc image={site.portrait} alt={site.portraitAlt} />
+    <h1 data-name>{site.name}</h1>
+    <p class="summary">{site.summary}</p>
   </section>
+  <div data-line="down"></div>
 
-  <section class="made" id="work">
-    <h2 data-line="rule"><span data-name>{site.name}</span> made</h2>
-    {site.projects.map(project => (
-      <article>
-        <Disc image={project.image} alt={project.alt} />
-        <div class="words">
-          <h3>{project.name}</h3>
-          <p>{project.summary}</p>
-          <p>{project.role}, {project.year}</p>
-          <a href={project.href} aria-label={`View project: ${project.name}`}>View project</a>
-        </div>
-      </article>
-    ))}
-  </section>
-
-  <section class="from" id="about">
-    <h2 data-line="rule"><span data-name>{site.name}</span> comes from</h2>
-    <div class="columns">
-      <p class="strong">{site.origins.map(origin => <span>{origin}</span>)}</p>
-      <p>{site.bio}</p>
-    </div>
-  </section>
-
-  <section class="likes">
-    <h2 data-line="rule"><span data-name>{site.name}</span> likes</h2>
-    <ul>
-      {site.hobbies.map(hobby => (
-        <li>
-          <span class="doodle" data-line="doodle" data-shape={hobby.shape}></span>
-          <span class="name">{hobby.name}</span>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <section class="won">
-    <h2 data-line="rule"><span data-name>{site.name}</span> won</h2>
-    <ol>
-      {site.awards.map((award, i) => (
-        <li data-line="step" style={`--i:${i + 1}`}>
-          <h3>{award.name}</h3>
-          <p>{award.giver}, {award.year}</p>
-        </li>
-      ))}
-    </ol>
-  </section>
-
-  {entries.length > 0 && (
-    <section class="wrote" id="journal">
-      <h2 data-line="rule"><span data-name>{site.name}</span> wrote</h2>
-      <Entries entries={entries} />
-      <p class="lede"><a href="/journal/">Read all entries</a></p>
+  {site.projects.length > 0 && (
+    <section class="split" id="work">
+      <h2><Verb>made</Verb></h2>
+      <ol class="projects">
+        {site.projects.map(project => (
+          <li>
+            <div>
+              <h3>
+                <a href={project.href}>{project.name}
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
+                </a>
+              </h3>
+              <p>{project.summary}<br />{project.role}, {project.year}</p>
+            </div>
+            <Disc image={project.image} alt={project.alt} />
+          </li>
+        ))}
+      </ol>
     </section>
   )}
 
-  <section class="at" id="contact" data-line="tone">
-    <h2 data-line="cross"><span data-name>{site.name}</span> is at</h2>
+  <section class="split" id="about">
+    <h2 data-line="track"><Verb>comes from</Verb></h2>
+    <div>
+      <p class="large">{site.origins.map(origin => <span>{origin}</span>)}</p>
+      <p class="bio">{site.bio}</p>
+    </div>
+  </section>
+
+  {site.hobbies.length > 0 && (
+    <section class="split">
+      <h2><Verb>likes</Verb></h2>
+      <ul class="large hobbies">{site.hobbies.map(hobby => <li>{hobby}</li>)}</ul>
+    </section>
+  )}
+
+  {site.awards.length > 0 && (
+    <section class="split">
+      <h2><Verb>won</Verb></h2>
+      <ol class="rows">
+        {site.awards.map(award => (
+          <li><h3>{award.name}</h3><p>{award.giver}, {award.year}</p></li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  {entries.length > 0 && (
+    <section class="split" id="journal">
+      <h2><Verb>wrote</Verb></h2>
+      <div>
+        <Entries entries={entries} />
+        <p class="more"><a href="/journal/">All entries</a></p>
+      </div>
+    </section>
+  )}
+
+  <section class="contact" id="contact">
+    <h2><Verb>is at</Verb></h2>
     <a class="email" href={`mailto:${site.email}`} style={`--chars:${site.email.length}`}><span data-user>{user}</span><span data-line="at">@</span><wbr /><span data-host>{host}</span></a>
     <div class="links">
       <ul>{site.links.map(link => <li><a href={link.href}>{link.label}</a></li>)}</ul>

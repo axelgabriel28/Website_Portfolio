@@ -1,9 +1,10 @@
 ---
 import { Font } from 'astro:assets';
+import { site } from '../data/site.ts';
 import '../styles/global.css';
 
-interface Props { title: string; description: string }
-const { title, description } = Astro.props;
+interface Props { title: string; description: string; home?: boolean }
+const { title, description, home = false } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -18,16 +19,21 @@ const { title, description } = Astro.props;
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <nav aria-label="Main">
-      <a href="/#work">Work</a>
-      <a href="/#about">About</a>
-      <a href="/journal/">Journal</a>
-      <a href="/#contact">Contact</a>
+      {!home && <a class="home" href="/">{site.name}</a>}
+      <div>
+        <a href="/#work">Work</a>
+        <a href="/#about">About</a>
+        <a href="/journal/">Journal</a>
+        <a href="/#contact">Contact</a>
+      </div>
     </nav>
     <main id="main" tabindex="-1"><slot /></main>
-    <svg data-line-layer aria-hidden="true"></svg>
-    <script>
-      import { startLine } from '../scripts/line.ts';
-      startLine();
-    </script>
+    {home && (
+      <svg data-line-layer aria-hidden="true"></svg>
+      <script>
+        import { startLine } from '../scripts/line.ts';
+        startLine();
+      </script>
+    )}
   </body>
 </html>

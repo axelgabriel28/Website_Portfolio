@@ -1,16 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Entries from '../../components/Entries.astro';
+import Verb from '../../components/Verb.astro';
 import { site } from '../../data/site.ts';
 import { newestFirst } from '../../lib/journal.ts';
 
 const entries = await newestFirst();
 ---
 <Base title={`Journal, ${site.name}`} description={`Everything ${site.name} wrote.`}>
-  <section class="top wrote">
-    <h1 data-line="start"><span data-name>{site.name}</span> wrote</h1>
-    <Entries entries={entries} />
-    {entries.length === 0 && <p class="lede">Nothing here yet.</p>}
-    <p class="lede"><a href="/">Back to the start</a></p>
+  <section class="split top">
+    <h1><Verb>wrote</Verb></h1>
+    {entries.length > 0 ? <Entries entries={entries} /> : <p>Nothing here yet.</p>}
   </section>
 </Base>

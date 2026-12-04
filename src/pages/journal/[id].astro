@@ -14,10 +14,10 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 ---
 <Base title={`${entry.data.title}, ${site.name}`} description={`A journal entry by ${site.name}.`}>
-  <section class="top">
-    <h1 data-line="start">{entry.data.title}</h1>
-    <p class="lede"><time datetime={isoDate(entry.data.date)}>{longDate(entry.data.date)}</time></p>
-    <article class="prose"><Content /></article>
-    <p class="lede"><a href="/journal/">All journal entries</a></p>
-  </section>
+  <article class="top entry">
+    <h1>{entry.data.title}</h1>
+    <p class="quiet"><time datetime={isoDate(entry.data.date)}>{longDate(entry.data.date)}</time></p>
+    <div class="prose"><Content /></div>
+    <p class="more"><a href="/journal/">All entries</a></p>
+  </article>
 </Base>

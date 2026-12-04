@@ -22,7 +22,7 @@ function crossings(page: Page): Promise<string[]> {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const words = node.textContent!.trim();
-      if (!words || words === '@' || node.parentElement!.closest('script, style')) continue;
+      if (!words || words === '@' || node.parentElement!.closest('script, style, .sr')) continue;
       const range = document.createRange();
       range.selectNodeContents(node);
       for (const r of range.getClientRects()) {
@@ -46,13 +46,16 @@ for (const width of [320, 390, 768, 900, 1440, 1920]) {
   });
 }
 
-for (const path of ['/journal/', '/journal/entry-three/', '/404']) {
-  test(`the line never crosses text on ${path}`, async () => {
-    for (const width of [390, 1440]) {
-      const page = await openPage(path, { width, reducedMotion: true });
-      await done(page);
-      assert.deepEqual(await crossings(page), [], `${width}px`);
-    }
+for (const width of [390, 900, 1440]) {
+  test(`long project texts never reach the line at ${width}px`, async () => {
+    const page = await openPage('/', { width, reducedMotion: true });
+    await done(page);
+    await page.evaluate(() => {
+      for (const e of document.querySelectorAll('.projects h3 a')) e.firstChild!.textContent = 'A much longer project name than the placeholder ';
+      for (const e of document.querySelectorAll('.projects p')) e.textContent = 'A description that keeps going well past one line, because real projects need a little more room to explain themselves.';
+    });
+    await settle(page);
+    assert.deepEqual(await crossings(page), []);
   });
 }
 
@@ -130,30 +133,78 @@ test('a picture that fails to load stays an ordinary image and the line still dr
   assert.equal(await page.locator('figure img').first().evaluate(i => getComputedStyle(i).opacity), '1');
 });
 
-test('the line and the black contact section can actually be seen', async () => {
+test('the line can actually be seen', async () => {
   const page = await openPage('/', { reducedMotion: true });
   await done(page);
-  /** Brightness from 0 to 255 of one pixel, taken from a real screenshot. */
-  const brightness = async (x: number, y: number): Promise<number> => {
+  /** Darkest value, from 0 to 255, in a small square of a real screenshot. */
+  const darkest = async (x: number, y: number): Promise<number> => {
     await page.evaluate(top => scrollTo(0, top), y - 300);
     const offset = await page.evaluate(() => scrollY);
-    const shot = await page.screenshot({ clip: { x: Math.round(x), y: Math.round(y - offset), width: 1, height: 1 } });
+    const shot = await page.screenshot({ clip: { x: Math.round(x) - 3, y: Math.round(y - offset) - 3, width: 6, height: 6 } });
     return page.evaluate(async source => {
       const image = new Image();
       image.src = source;
       await image.decode();
       const context = document.createElement('canvas').getContext('2d')!;
       context.drawImage(image, 0, 0);
-      return context.getImageData(0, 0, 1, 1).data[0];
+      return Math.min(...context.getImageData(0, 0, 6, 6).data.filter((_, i) => i % 4 === 0));
     }, `data:image/png;base64,${shot.toString('base64')}`);
   };
   const box = (selector: string) => page.locator(selector).first().evaluate(e => {
     const r = e.getBoundingClientRect();
     return { left: r.left, right: r.right, top: r.top + scrollY, bottom: r.bottom + scrollY };
   });
-  const heading = await box('#about h2'), contact = await box('#contact'), at = await box('[data-line=at]'), host = await box('[data-host]');
-  assert.ok(await brightness(heading.left + 600, heading.bottom - 2) < 40, 'black line under a heading');
-  assert.ok(await brightness(contact.left + 10, contact.top + 100) < 10, 'black contact section');
+  const portrait = await box('figure'), at = await box('[data-line=at]'), host = await box('[data-host]');
+  assert.ok(await darkest(portrait.left, 40) < 90, 'thread above the portrait');
+  assert.ok(await darkest(portrait.left - 60, 40) > 230, 'empty page beside it');
   const em = (at.right - at.left) / 1.75;
-  assert.ok(await brightness(host.right - 20, at.bottom - 0.076 * em) > 200, 'white line under the email');
+  assert.ok(await darkest(host.right - 20, at.bottom - 0.076 * em) < 90, 'line under the email');
+});
+
+test('the whole first screen fits on a laptop', async () => {
+  const page = await openPage('/', { width: 1366, height: 650 });
+  const bottoms = await page.evaluate(() => ['h1', '.summary', 'figure'].map(s => document.querySelector(s)!.getBoundingClientRect().bottom));
+  assert.ok(bottoms.every(b => b > 0 && b <= 650), String(bottoms));
+});
+
+test('the line has one even weight on an ordinary screen', async () => {
+  const page = await openPage('/', { width: 390, height: 3400, reducedMotion: true });
+  await done(page);
+  const y = await page.evaluate(() => Math.ceil(document.querySelector('figure')!.getBoundingClientRect().bottom) + 4);
+  const end = await page.evaluate(() => Math.floor(document.querySelector('.projects figure')!.getBoundingClientRect().top) - 4);
+  const right = await page.evaluate(() => document.body.clientWidth - 12);
+  const shot = await page.screenshot({ clip: { x: right - 4, y, width: 8, height: end - y } });
+  const rows = await page.evaluate(async source => {
+    const image = new Image();
+    image.src = source;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.height = image.height;
+    const context = canvas.getContext('2d')!;
+    context.drawImage(image, 0, 0);
+    return [...new Set(Array.from({ length: image.height }, (_, row) => context.getImageData(0, row, 8, 1).data.filter((_, i) => i % 4 === 0).join(' ')))];
+  }, `data:image/png;base64,${shot.toString('base64')}`);
+  assert.equal(rows.length, 1, rows.join('\n'));
+  assert.ok(rows[0].split(' ').some(v => Number(v) < 30), rows[0]);
+});
+
+test('each heading sits on the same baseline as what it introduces', async () => {
+  const page = await openPage('/', { reducedMotion: true });
+  const gaps = await page.evaluate(() => {
+    /** Where the last visible words in an element stand, from their box and the font's depth below the baseline. */
+    const baseline = (e: Element): number => {
+      const text = [...e.childNodes].filter(n => n.nodeType === Node.TEXT_NODE && n.textContent!.trim()).at(-1)!;
+      const range = document.createRange(), context = document.createElement('canvas').getContext('2d')!;
+      range.selectNodeContents(text);
+      const { fontWeight, fontSize, fontFamily } = getComputedStyle(e);
+      context.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+      return range.getClientRects()[0].bottom - context.measureText('x').fontBoundingBoxDescent;
+    };
+    return [...document.querySelectorAll('.split')].map(s => {
+      const first = s.querySelector('h3 a') ?? s.querySelector('h3') ?? s.querySelector('.large span, .large li')!;
+      return Math.round(baseline(s.querySelector('h2')!) - baseline(first));
+    });
+  });
+  assert.equal(gaps.length, 5);
+  assert.ok(gaps.every(gap => Math.abs(gap) <= 1), String(gaps));
 });

@@ -1,6 +1,6 @@
 # Portfolio
 
-A black-and-white personal site where one continuous line draws every section.
+A quiet black-and-white personal site. One continuous line draws the portrait and the projects, and ends as the @ in the email address.
 
 ## Run it
 
@@ -42,7 +42,7 @@ node tests/shots.ts  # screenshots at three widths, saved in tests/shots/
 ## How the line works
 
 - `src/lib/spiral.ts` winds a line through a picture.
-- `src/lib/route.ts` plans the route between sections.
+- `src/lib/route.ts` plans the route between pictures.
 - `src/scripts/line.ts` measures the page, then draws as you scroll. It finds its way by the `data-line` attributes in the markup.
 
 The design and the build plan are in `docs/superpowers/`.

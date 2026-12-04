@@ -1,0 +1,5 @@
+---
+// One sentence runs through the page: the name is written once, at the top, and each heading adds a verb.
+import { site } from '../data/site.ts';
+---
+<span class="sr"><span data-name>{site.name}</span>{' '}</span><slot />

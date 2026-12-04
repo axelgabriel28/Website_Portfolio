@@ -31,11 +31,13 @@ for (const path of ['/journal/', '/journal/entry-three/', '/404']) {
   });
 }
 
-for (const width of [390, 768, 899]) {
-  test(`the date sits under the title at ${width}px`, async () => {
+for (const width of [320, 390, 768, 1440]) {
+  test(`the date never runs into the title at ${width}px`, async () => {
     const page = await openPage('/journal/', { width });
-    const gaps = await page.locator('.entries li').evaluateAll(rows => rows.map(row =>
-      row.querySelector('time')!.getBoundingClientRect().top - row.querySelector('a')!.getBoundingClientRect().bottom));
-    assert.ok(gaps.length === 3 && gaps.every(gap => gap >= -1), String(gaps));
+    const gaps = await page.locator('.rows li').evaluateAll(rows => rows.map(row => {
+      const title = row.querySelector('a')!.getBoundingClientRect(), date = row.querySelector('time')!.getBoundingClientRect();
+      return Math.max(date.left - title.right, date.top - title.bottom + 12);
+    }));
+    assert.ok(gaps.length === 3 && gaps.every(gap => gap >= 11), String(gaps));
   });
 }

@@ -8,7 +8,8 @@ export interface DiscView {
   finish(): void;
 }
 
-export const LINE_WIDTH = 3;
+/** About 1.5px, rounded to whole pixels of the screen. Chrome paints other widths unevenly. */
+export const lineWidth = (): number => Math.max(1, Math.round(1.5 * devicePixelRatio)) / devicePixelRatio;
 const PLAY_MS = 1200;
 const EDGE = 2; // the canvas reaches this far past the disc, so the outermost turn is not cut off
 const SAMPLES = 256;
@@ -50,7 +51,7 @@ export async function createDisc(figure: HTMLElement): Promise<DiscView | null> 
   return {
     layout(r, mirrored) {
       const progress = spiral ? drawn / spiral.x.length : 0;
-      spiral = buildSpiral({ r, gap: discGap(r), lineWidth: LINE_WIDTH, mirrored }, tone);
+      spiral = buildSpiral({ r, gap: discGap(r), lineWidth: lineWidth(), mirrored }, tone);
       const scale = Math.min(2, devicePixelRatio), size = 2 * (r + EDGE);
       canvas.width = canvas.height = Math.round(size * scale);
       context.setTransform(scale, 0, 0, scale, (size / 2) * scale, (size / 2) * scale);

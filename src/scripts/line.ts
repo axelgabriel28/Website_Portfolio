@@ -1,5 +1,5 @@
-import { buildRoute, type Doodle, type Frame, type Piece, type Reach, type Stop } from '../lib/route.ts';
-import { createDisc, LINE_WIDTH, type DiscView } from './disc.ts';
+import { buildRoute, type Frame, type Piece, type Reach, type Stop } from '../lib/route.ts';
+import { createDisc, lineWidth, type DiscView } from './disc.ts';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const PEN = 0.75;       // how far down the screen the line is drawn to
@@ -21,7 +21,6 @@ export async function startLine(): Promise<void> {
   const marked = [...document.querySelectorAll<HTMLElement>('[data-line]')];
   if (!layer || !marked.length) return;
 
-  const narrow = matchMedia('(width < 900px)');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const figures = marked.filter(e => e.dataset.line === 'disc');
   const [views] = await Promise.all([Promise.all(figures.map(createDisc)), document.fonts.ready]);
@@ -31,45 +30,27 @@ export async function startLine(): Promise<void> {
   let playing: DiscView | undefined;
 
   function measure(): { stops: Stop[]; frame: Frame } {
-    const origin = body.getBoundingClientRect();
-    const box = (e: HTMLElement) => {
-      const r = e.getBoundingClientRect();
-      return { left: r.left - origin.left, top: r.top - origin.top, bottom: r.bottom - origin.top, width: r.width, height: r.height };
-    };
-    const stops: Stop[] = [];
-    const lastRule = () => {
-      const stop = stops.at(-1);
-      return stop?.kind === 'rule' ? stop : undefined;
-    };
-    for (const e of marked) {
-      const b = box(e), y = b.bottom - LINE_WIDTH / 2;
+    const origin = body.getBoundingClientRect(), width = lineWidth();
+    /** Moves the middle of the line so that both of its edges fall between screen pixels. */
+    const snap = (v: number): number => Math.round((v - width / 2) * devicePixelRatio) / devicePixelRatio + width / 2;
+    const stops = marked.map((e): Stop => {
+      const r = e.getBoundingClientRect(), left = r.left - origin.left, top = r.top - origin.top;
       switch (e.dataset.line) {
-        case 'start': stops.push({ kind: 'start', x: b.left, y }); break;
-        case 'rule': stops.push({ kind: 'rule', y }); break;
-        case 'cross': stops.push({ kind: 'rule', y, onlyFrom: 'left' }); break;
-        case 'tone': stops.push({ kind: 'tone', y: b.top }); break;
-        case 'disc': stops.push({ kind: 'disc', cx: b.left + b.width / 2, cy: b.top + b.height / 2, r: b.width / 2 }); break;
+        case 'start': return { kind: 'start', y: top };
+        case 'down': return { kind: 'down', y: top + r.height };
+        case 'track': return { kind: 'track', y: top };
         case 'at': {
           const em = parseFloat(getComputedStyle(e).fontSize);
-          stops.push({ kind: 'at', cx: b.left + b.width / 2, y: b.bottom - 0.076 * em, r: 0.66 * em, stem: 0.1 * em });
-          break;
+          return { kind: 'at', cx: left + r.width / 2, y: snap(top + r.height - 0.076 * em), r: 0.66 * em, stem: 0.085 * em };
         }
-        case 'doodle': {
-          const doodle: Doodle = { shape: e.dataset.shape as Doodle['shape'], x: b.left, width: b.width, height: b.height };
-          const rule = lastRule();
-          if (rule && Math.abs(rule.y - y) < 4) (rule.doodles ??= []).push(doodle);
-          else stops.push({ kind: 'rule', y, doodles: [doodle] });
-          break;
-        }
-        case 'step': {
-          const rule = lastRule();
-          if (rule && !narrow.matches) (rule.steps ??= []).push({ x: b.left, y });
-          else stops.push({ kind: 'rule', y });
+        default: {
+          const from = snap(left), to = snap(left + r.width);
+          return { kind: 'disc', cx: (from + to) / 2, cy: top + r.height / 2, r: (to - from) / 2 };
         }
       }
-    }
-    const page = Math.min(origin.width, 1600), side = (origin.width - page) / 2, track = narrow.matches ? 12 : 24;
-    return { stops, frame: { left: side + track, right: side + page - track, corner: narrow.matches ? 24 : 40, lineWidth: LINE_WIDTH } };
+    });
+    const page = Math.min(origin.width, 1600), track = parseFloat(getComputedStyle(root).getPropertyValue('--track'));
+    return { stops, frame: { right: snap((origin.width + page) / 2 - track), corner: 2 * track, lineWidth: width } };
   }
 
   function element<K extends keyof SVGElementTagNameMap>(name: K, attributes: Record<string, string | number>): SVGElementTagNameMap[K] {
@@ -93,9 +74,8 @@ export async function startLine(): Promise<void> {
       parts.push({ offset: total, length: 0, top: piece.cy - piece.r, bottom: piece.cy + piece.r, reach: [], disc });
       return;
     }
-    const color = `var(--${piece.tone})`;
     if (piece.kind === 'path') {
-      const path = element('path', { d: piece.d, fill: 'none', stroke: color, 'stroke-width': LINE_WIDTH });
+      const path = element('path', { d: piece.d, fill: 'none', stroke: 'currentColor', 'stroke-width': lineWidth() });
       layer.append(path);
       addLine(path, piece.start.y, piece.reach);
       return;
@@ -104,7 +84,7 @@ export async function startLine(): Promise<void> {
     const mask = element('mask', { id: 'at-mask', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: '100%', height: '100%' });
     const spine = element('path', { d: piece.spine, fill: 'none', stroke: '#fff', 'stroke-width': 24 });
     mask.append(spine);
-    layer.append(mask, element('path', { d: piece.outline, fill: color, mask: 'url(#at-mask)' }));
+    layer.append(mask, element('path', { d: piece.outline, fill: 'currentColor', mask: 'url(#at-mask)' }));
     addLine(spine, piece.start.y, piece.reach);
   }
 
