@@ -1,0 +1,11 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props { image: ImageMetadata; alt: string; class?: string }
+const { image, alt, class: className } = Astro.props;
+---
+<figure class:list={['disc', className]} data-line="disc">
+  <Image src={image} alt={alt} width={480} height={480} format="webp" loading="eager" />
+  <canvas aria-hidden="true"></canvas>
+</figure>

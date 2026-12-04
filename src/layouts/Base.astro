@@ -1,0 +1,28 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="data:," />
+    <Font cssVariable="--font-archivo" preload />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <nav aria-label="Main">
+      <a href="/#work">Work</a>
+      <a href="/#about">About</a>
+      <a href="/journal/">Journal</a>
+      <a href="/#contact">Contact</a>
+    </nav>
+    <main id="main" tabindex="-1"><slot /></main>
+  </body>
+</html>

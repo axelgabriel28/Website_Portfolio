@@ -1,0 +1,141 @@
+:root {
+  --ink: #000;
+  --paper: #fff;
+  --page: min(100vw, 1600px);
+  --u: calc(min(100vw, 1440px) / 1440); /* one mockup pixel, scaled to the window */
+  --track: 24px;                        /* where the line runs, from each edge */
+  --margin: 64px;                       /* where text starts */
+  --rest: 0.33em;                       /* space between text and the line it rests on */
+  --gap: calc(154 * var(--u));
+  --line: 3px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 clamp(1.25rem, 0.95rem + 0.9vw, 1.75rem)/1.3 var(--font-archivo);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0; font: inherit; }
+ul, ol { list-style: none; }
+h1, h2, h3, nav, a, .strong, .summary, .name, .links { font-weight: 600; }
+h3, p { max-width: 34em; }
+
+a {
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline 2px;
+  text-underline-offset: 0.2em;
+}
+a:hover { text-decoration-thickness: 4px; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+main:focus { outline: none; }
+::selection { background: var(--ink); color: var(--paper); }
+.at ::selection { background: var(--paper); color: var(--ink); }
+
+.skip { position: absolute; left: var(--margin); top: -100px; z-index: 3; padding-inline: 12px; background: var(--paper); }
+.skip:focus { top: 8px; }
+
+nav {
+  position: absolute;
+  z-index: 2;
+  top: 19px;
+  right: calc((100% - var(--page)) / 2 + var(--margin));
+  display: flex;
+  gap: 18px;
+}
+nav a { text-decoration: none; }
+nav a:hover { text-decoration: underline 2px; }
+
+section { width: 100%; max-width: 1600px; margin-inline: auto; padding: var(--gap) var(--margin) 0; }
+h1, h2 { padding-bottom: var(--rest); }
+html:not(.line-on) :is(h1, h2) { border-bottom: var(--line) solid currentColor; }
+
+/* is */
+.is { padding-top: 23px; }
+h1 { max-width: 50%; width: fit-content; }
+.hero { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; margin-top: calc(92 * var(--u)); }
+.disc { position: relative; aspect-ratio: 1; width: calc(2 * var(--r) * var(--u)); }
+.disc img, .disc canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
+.disc canvas { pointer-events: none; }
+.hero .disc { --r: 330; grid-column: 2; grid-row: 1; margin-bottom: calc(58 * var(--u)); }
+.summary { grid-column: 1; grid-row: 1; max-width: 9.5em; padding-right: 16px; }
+.cta { grid-column: 3; grid-row: 1; justify-self: end; padding-left: 16px; }
+
+/* made */
+.made article { display: grid; grid-template-columns: 1fr 1fr; align-items: center; margin-top: calc(100 * var(--u)); }
+.made .words { max-width: 16em; }
+.made .words a { margin-top: 0.5em; }
+.made .disc { --r: 290; margin-left: calc(var(--track) - var(--margin)); }
+.made article:nth-of-type(3n + 2) .disc { --r: 220; }
+.made article:nth-of-type(3n) .disc { --r: 260; }
+.made article:nth-of-type(even) .disc { grid-column: 2; justify-self: end; margin: 0 calc(var(--track) - var(--margin)) 0 0; }
+.made article:nth-of-type(even) .words { grid-column: 1; grid-row: 1; }
+
+/* comes from */
+.from { padding-top: calc(200 * var(--u)); }
+.columns { display: grid; grid-template-columns: 1fr 1fr; padding-top: 1.2em; }
+.columns span { display: block; }
+.columns p:last-child { max-width: 21em; }
+
+/* likes */
+.likes { display: grid; grid-template: auto auto / 356fr 956fr; padding-top: calc(230 * var(--u)); }
+.likes h2 { align-self: end; padding-right: 0.5em; }
+.likes ul { grid-area: 1 / 2 / 3 / 3; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: subgrid; }
+.likes li { grid-row: 1 / 3; display: grid; grid-template-rows: subgrid; }
+.doodle { width: calc(170 * var(--u)); height: calc(170 * var(--u)); align-self: end; }
+.likes .name { padding: 0.6em 0.5em 0 0; }
+
+/* won */
+.won { --rise: max(calc(104 * var(--u)), 3.2em); display: grid; grid-template-columns: 276fr 1048fr; align-items: end; padding-top: calc(220 * var(--u)); }
+.won h2 { padding-right: 0.5em; }
+.won ol { display: grid; grid-template-columns: repeat(4, 1fr); align-items: end; }
+.won li { position: relative; margin-bottom: calc(var(--i) * var(--rise)); padding: 0 0.5em var(--rest) 24px; }
+.won li p { position: absolute; top: calc(100% + 0.6em); left: 24px; right: 0.5em; }
+
+/* is at */
+.at { max-width: none; margin-top: calc(280 * var(--u)); padding: 74px calc((100vw - var(--page)) / 2 + var(--margin)) 50px; background: var(--ink); color: var(--paper); }
+.at h2 { width: fit-content; }
+.email {
+  --size: clamp(1rem, calc((var(--page) - 2 * var(--margin)) / (var(--chars) * 0.62 + 0.6)), 9.25rem);
+  display: block;
+  margin: calc(130 * var(--u) + 1rem) 0 calc(130 * var(--u) + 1rem) -0.04em;
+  font-size: var(--size);
+  line-height: 1.6;
+  text-decoration: none;
+}
+.email span { display: inline-block; white-space: nowrap; }
+.email [data-line] { width: 1.75em; text-align: center; }
+.links { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 28px; }
+.links ul { display: flex; flex-wrap: wrap; gap: 0 28px; }
+
+@media (width < 900px) {
+  :root { --track: 12px; --margin: 28px; --gap: 88px; --page: 100vw; }
+  nav { position: static; justify-content: space-between; gap: 8px; padding: 8px var(--margin) 0; }
+  section { padding-top: var(--gap); }
+  .is { padding-top: 16px; }
+  h1 { max-width: none; }
+  .disc, .hero .disc, .made article .disc { width: calc(100vw - 2 * var(--track)); margin: 0 calc(var(--track) - var(--margin)); }
+  .hero { display: block; margin-top: 40px; }
+  .summary { max-width: none; padding: 40px 0 8px; }
+  .cta { padding: 0; }
+  .made article { display: block; margin-top: 56px; }
+  .made .words { padding-top: 28px; max-width: none; }
+  .columns { display: block; }
+  .columns p:last-child { padding-top: 1em; }
+  .likes, .won { display: block; }
+  .likes ul, .won ol { display: block; }
+  .likes li { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: end; gap: 12px; padding-top: 20px; }
+  .doodle { flex: none; width: 110px; height: 110px; }
+  .likes .name { padding: 0 0 var(--rest); }
+  .won li { margin: 0; padding: 40px 0 var(--rest); }
+  .won li p { position: static; }
+  .at { margin-top: 120px; padding-block: 56px 32px; }
+}

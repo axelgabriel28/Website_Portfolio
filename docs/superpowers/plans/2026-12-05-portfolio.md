@@ -21,7 +21,7 @@
 - Home page is under 300 KB uncompressed on first load.
 - Links and buttons have a hit area at least 44 px high. Keyboard focus shows a 3 px outline in the text colour, offset 4 px. A skip link is the first focusable element.
 - No `scroll-behavior: smooth`, no scroll capture, no sticky header.
-- Placeholder content only. Never add the owner's real name, email, or projects. Placeholder links use `https://example.com` and the email is `you@example.com`, because `domain.com` in the mockup belongs to someone.
+- The owner's name, Axel Gabriel, is real (supplied 2026-12-05). Everything else is placeholder content. Never add the owner's email, projects, or other details unless they supply them. Placeholder links use `https://example.com` and the email is `you@example.com`, because `domain.com` in the mockup belongs to someone.
 - Commits are local. Do not push or deploy without the owner's go-ahead. End every commit message with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
 ## Review Focus
