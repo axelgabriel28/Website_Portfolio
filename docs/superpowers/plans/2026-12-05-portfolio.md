@@ -1,6 +1,6 @@
 # Portfolio Site Implementation Plan
 
-> Tasks 1 to 6 are done. After them the look was redesigned (see the Revision in the spec), so the layout numbers, the markup table, and the line's doodles, steps, and ruled rows below describe the first version, commit `c577486`. Task 7, publishing, is still open.
+> Tasks 1 to 6 are done. After them the look was redesigned (see the Revision in the spec), so the layout numbers, the markup table, and the line's doodles, steps, and ruled rows below describe the first version, commit `bf86f99`. Task 7, publishing, is still open.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -24,7 +24,7 @@
 - Links and buttons have a hit area at least 44 px high. Keyboard focus shows a 3 px outline in the text colour, offset 4 px. A skip link is the first focusable element.
 - No `scroll-behavior: smooth`, no scroll capture, no sticky header.
 - The owner's name, Axel Gabriel, is real (supplied 2026-12-05). Everything else is placeholder content. Never add the owner's email, projects, or other details unless they supply them. Placeholder links use `https://example.com` and the email is `you@example.com`, because `domain.com` in the mockup belongs to someone.
-- Commits are local. Do not push or deploy without the owner's go-ahead. End every commit message with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- Commits are local. Do not push or deploy without the owner's go-ahead. Commit messages carry no co-author line.
 
 ## Review Focus
 
@@ -511,7 +511,7 @@ Each line: what was decided, why, and what it costs if wrong.
 - Task 5: the crossing test's minimum is 20 samples, not 100 — a 404 page has one short line — none
 - Task 6: route.ts now reports how far down each stretch reaches (Piece.reach) instead of the browser sampling paths — getPointAtLength blocked the page for 589ms at load, 1445ms with a 4x slower CPU — none, covered by a load test
 - Task 6: load test allows tasks up to 200ms — the worst measured is 132ms on a 4x slowed CPU — could fail on a very slow machine
-- Redesign: owner asked for "more minimalist but more premium" like joshuafronda.vercel.app; stopped the first final review (commit c577486 is the old look) and will review the new version instead — the old findings are lost, the new review covers the same core
+- Redesign: owner asked for "more minimalist but more premium" like joshuafronda.vercel.app; stopped the first final review (commit bf86f99 is the old look) and will review the new version instead — the old findings are lost, the new review covers the same core
 - Redesign: kept the one line for the portrait, projects and @ only; removed doodles, stairs, ruled rows and the black section — fewer ideas, thinner line, clear type sizes are what make the reference feel premium — old version is one git checkout away
 - Redesign: headings show only the verb, the name stays in the markup for screen readers — the name seven times was the loudest thing on the page — sighted visitors who jump to a section rely on the menu word and the content
 - Redesign: background is off-white #f4f4f2, not pure white — still black and white in spirit, and the softer ground is most of the reference's calm — one value to change back
